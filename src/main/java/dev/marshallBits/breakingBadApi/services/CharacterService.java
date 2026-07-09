@@ -18,4 +18,6 @@ public interface CharacterService {
 
     // 🔧 PARA COMPLETAR: Cambiar estado de Alive a Dead
     CharacterDTO updateStatusToDead(Long id);
+
+    CharacterDTO updateCharacter(Long id, CreateCharacterDTO updateCharacterDTO);
 }

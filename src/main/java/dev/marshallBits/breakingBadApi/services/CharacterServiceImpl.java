@@ -7,7 +7,6 @@ import dev.marshallBits.breakingBadApi.models.CharacterStatus;
 import dev.marshallBits.breakingBadApi.repositories.CharacterRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -70,5 +69,23 @@ public class CharacterServiceImpl implements CharacterService {
         character.setStatus(dto.getStatus());
         character.setImageUrl(dto.getImageUrl());
         return character;
+    }
+    @Override
+    public CharacterDTO updateCharacter(Long id, CreateCharacterDTO updateCharacterDTO) {
+
+        Character foundCharacter = characterRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Recurso no encontrado"));
+
+        foundCharacter.setName(updateCharacterDTO.getName());
+        foundCharacter.setOccupation(updateCharacterDTO.getOccupation());
+        foundCharacter.setStatus(updateCharacterDTO.getStatus());
+        foundCharacter.setImageUrl(updateCharacterDTO.getImageUrl());
+
+        Character updatedCharacter = characterRepository.save(foundCharacter);
+
+        return convertToDTO(updatedCharacter);
     }
 }

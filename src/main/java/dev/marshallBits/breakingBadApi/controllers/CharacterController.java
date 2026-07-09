@@ -3,6 +3,7 @@ package dev.marshallBits.breakingBadApi.controllers;
 import dev.marshallBits.breakingBadApi.dto.CharacterDTO;
 import dev.marshallBits.breakingBadApi.dto.CreateCharacterDTO;
 import dev.marshallBits.breakingBadApi.services.CharacterServiceImpl;
+import org.hibernate.event.spi.SaveOrUpdateEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,6 +44,15 @@ public class CharacterController {
     @ResponseStatus(HttpStatus.OK)
     public CharacterDTO updateCharacterStatus(@PathVariable Long id) {
         return characterService.updateStatusToDead(id);
+    }
 
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public CharacterDTO updateCharacter(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateCharacterDTO updateCharacterDTO
+    ){
+        System.out.println("Entro al Put");
+        return characterService.updateCharacter(id,updateCharacterDTO);
     }
 }

@@ -3,8 +3,7 @@ package dev.marshallBits.breakingBadApi.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.marshallBits.breakingBadApi.dto.CreateCharacterDTO;
 import dev.marshallBits.breakingBadApi.models.CharacterStatus;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class CharacterControllerTest {
     //MockMVC
@@ -25,15 +25,18 @@ public class CharacterControllerTest {
     ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("GET: Recibimos 10 characters en api/caracters")
-    void getAllCharacters() throws Exception{
+    @Order(1)
+    @DisplayName("GET: Recibimos 10 characters en api/characters")
+    void getAllCharacters() throws Exception {
         mockMvc.perform(get("/api/characters"))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.length()").value(10));
     }
+
     @Test
+    @Order(2)
     @DisplayName("POST: Un nuevo character funciona correctamente en api/characters")
-    void postNewCharacter()throws Exception{
+    void postNewCharacter() throws Exception {
         CreateCharacterDTO saul = CreateCharacterDTO
                 .builder()
                 .name("Saul Goodman")
@@ -41,12 +44,66 @@ public class CharacterControllerTest {
                 .status(CharacterStatus.ALIVE)
                 .build();
         mockMvc.perform(post("/api/characters")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(saul)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(saul)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Saul Goodman"))
                 .andExpect(jsonPath("$.occupation").value("Lawyer"));
+    }
 
+    @Test
+    @Order(3)
+    @DisplayName("Get con id 4 nos muestra a Hank Schrader")
+    void getHankById() throws Exception {
+        mockMvc.perform(get("/api/characters/4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Hank Schrader"))
+                .andExpect(jsonPath("$.status").value("ALIVE"))
+                .andExpect(jsonPath("$.occupation").value("Agente DEA"));
+    }
+
+    @Test
+    @Order(4)
+    @DisplayName("Patch con id 4 nos muestra a Hank Schrader como DEAD")
+    void pathHankById() throws Exception {
+        mockMvc.perform(patch("/api/characters/4/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DEAD"));
+
+    }
+
+    @Test
+    @Order(5)
+    @DisplayName("PUT: Hank ahora es Wilson")
+    void putHank() throws Exception {
+        CreateCharacterDTO wilson = CreateCharacterDTO
+                .builder()
+                .name("Wilson Thompson")
+                .occupation("Farmer")
+                .status(CharacterStatus.ALIVE)
+                .build();
+        mockMvc.perform(put("/api/characters/4")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wilson)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Wilson Thompson"))
+                .andExpect(jsonPath("$.occupation").value("Farmer"))
+                .andExpect(jsonPath("$.status").value("ALIVE"));
+    }
+    @Test
+    @Order(6)
+    @DisplayName("PUT:muestra un error con name vacio")
+    void putError() throws Exception {
+        CreateCharacterDTO wilson = CreateCharacterDTO
+                .builder()
+                .name("")//Crea el personaje forma incorrecta
+                .occupation("Farmer")
+                .status(CharacterStatus.ALIVE)
+                .build();
+        mockMvc.perform(put("/api/characters/4")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(wilson)))
+                .andExpect(status().is4xxClientError());
     }
 
 }
